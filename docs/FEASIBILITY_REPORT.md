@@ -2,11 +2,11 @@
 
 **Target:** Xiaomi Redmi Note 10 Pro (`sweet`, Qualcomm SM7150 / Snapdragon 732G)
 **Document date:** 2026-12-30
-**Status:** Draft for review - first assignment of the project brief
+**Status:** Draft for review - initial feasibility assignment
 **Scope:** Desk research only. No firmware code has been written, no image has been built,
 and nothing has been flashed or tested on Project Fajr hardware.
 
-This report answers the questions required by section 8 of `Project_Fajr.txt.txt`:
+This report answers the project's initial feasibility questions:
 boot architecture, SM7150 UEFI compatibility, reusable open-source projects, available
 documentation, obstacles, a realistic incremental roadmap, and the required build
 environment. Where a statement comes from a third-party project and has not been verified
@@ -26,7 +26,7 @@ by us, it is marked as **reported** or **unverified**.
    stock boot chain (PBL -> XBL -> ABL) stays untouched. The UEFI firmware is packaged as
    an Android boot image (gzip-compressed UEFI firmware volume with an appended DTB as the
    "kernel", empty ramdisk) and flashed to `boot`, exactly as the prior-art SM7150 ports
-   do [S3][S7][S9]. This fits the brief's rule that only `boot` and `userdata` may be
+   do [S3][S7][S9]. This fits the project rule that only `boot` and `userdata` may be
    flashed.
 3. **Recommended base architecture:** Project Aloha `mu_aloha_platforms` (BSD-2-Clause)
    with its SM7150 package and build configuration, adding a new `sweet` device target
@@ -39,7 +39,7 @@ by us, it is marked as **reported** or **unverified**.
    evidence of what has been attempted, but code should not be copied without the
    authors' permission.
 5. **The main risks are not the CPU or UEFI core** (AArch64 EDK2 is mature). They are:
-   (a) verified boot / `vbmeta` handling under the brief's flashing restrictions,
+   (a) verified boot / `vbmeta` handling under the project's flashing restrictions,
    (b) device-specific undocumented hardware (display, memory map, PMIC rails),
    (c) dependence on prebuilt Qualcomm-derived drivers with unclear licensing,
    (d) touchscreen and power management, and (e) the long path to usable Windows on ARM
@@ -62,9 +62,9 @@ by us, it is marked as **reported** or **unverified**.
 | Item | Detail | Status / source |
 |---|---|---|
 | Device | Xiaomi Redmi Note 10 Pro / Pro Max; codenames `sweet` (active target) and `sweetin` (India variant, future target) | Reported by LineageOS device tree [S1]; target scope confirmed by owner |
-| SoC | Qualcomm SM7150, Snapdragon 732G | Project brief; LineageOS README [S1] |
+| SoC | Qualcomm SM7150, Snapdragon 732G | Initial assignment; LineageOS README [S1] |
 | CPU | 2x Kryo 470 Gold @ 2.3 GHz + 6x Kryo 470 Silver @ 1.8 GHz (publicly documented as Cortex-A76 + Cortex-A55), AArch64 | Frequencies from LineageOS README [S1]; core names from public SoC specifications |
-| GPU | Qualcomm Adreno 618 | Brief; LineageOS README [S1] |
+| GPU | Qualcomm Adreno 618 | Initial assignment; LineageOS README [S1] |
 | RAM / storage | 6 or 8 GB RAM; 64 or 128 GB UFS 2.2 | LineageOS README [S1] |
 | Display | 1080 x 2400 AMOLED, 6.67 in, 120 Hz | Resolution from LineageOS README [S1]; 120 Hz is public product specification, verify on unit |
 | Display panels | At least two FHD DSC video-mode DSI panel calibration profiles (`xiaomi_k6_38_0c_0a_...` and `xiaomi_k6_38_0e_0b_...`) | LineageOS `device.mk` [S1] |
@@ -112,7 +112,7 @@ Linux kernel (Android)  OR  UEFI firmware (Project Fajr)
 ```
 
 - `xbl`, `xbl_config` and `abl` are part of the signed bootloader chain. Project Fajr
-  never writes to them. The brief forbids flashing anything on the bootloader.
+  never writes to them. Project rules forbid flashing anything on the bootloader.
 - ABL is derived from UEFI/EDK2, but it is Qualcomm's proprietary, signed component and is
   not replaced or modified by this project. We treat it as a fixed loader that hands
   execution to whatever valid Android boot image sits in `boot`.
@@ -199,7 +199,7 @@ are Phase 1 verification items.
   LineageOS 23.2 `boot.img` or another suitable image).
 - **AVB / `vbmeta` caveat:** LineageOS enables AVB. If the unit refuses to boot an
   unsigned Project Fajr image, the usual community workaround is flashing a `vbmeta` with
-  verification disabled. `vbmeta` is **not** on the brief's allowed list, so this would
+  verification disabled. `vbmeta` is **not** on the project's allowed list, so this would
   require explicit prior approval from the project owner. We will not touch it silently.
 - **Prefer reversible testing:** if `fastboot boot <image>` (temporary boot without
   flashing) turns out to work on `sweet`, use it for early tests. This is not assumed to
@@ -249,7 +249,7 @@ register/memory data.
 
 ### 3.3 Hardware blocks and status
 
-The table below summarizes what the brief asks us to investigate. "Prior art" means
+The table below summarizes the hardware areas we must investigate. "Prior art" means
 reported by other projects, not tested by Project Fajr.
 
 | Block | What is known | Impact / approach |
@@ -437,7 +437,7 @@ ABL -> boot partition: [Project Fajr UEFI FD + sweet DTB] -> UEFI DXE/BDS
                                                                     |-> Windows bootmgfw (long-term)
 ```
 
-### 7.3 Design rules derived from the brief
+### 7.3 Design rules
 
 - The splash/logo feature is a **separate optional module**, disabled in the first
   builds. The official golden Moon logo (`Githubrepoavatar.png`) is **not** integrated
@@ -541,16 +541,16 @@ From `qaz6750/edk2-sm7150` and sweet prior art [S7][S9]:
 
 ### 9.5 Repository and process tooling
 
-- The brief says work in the existing `project-fajr` GitHub repository, `main` branch.
-  Confirmed repository: `https://github.com/samsungs8plususer/project-fajr` (public,
+- Project requirement: work in the existing `project-fajr` GitHub repository, `main`
+  branch. Confirmed repository: `https://github.com/samsungs8plususer/project-fajr` (public,
   default branch `main`, initial commit `39796ae` contains only an 80-byte `README.md`;
   no license file).
 - The workspace folder `C:\Users\Admin\tech projectz\Project Fajr` is **not a git
   checkout**, and no `git` client is installed on this Windows machine. The repository is
   opened in the OpenCode browser, logged in as `samsungs8plususer`. Publishing the local
   files therefore needs either a Git client + credentials or the GitHub web interface.
-- The local working tree contains `README.md`, `docs/FEASIBILITY_REPORT.md`, `.gitignore`,
-  `Project_Fajr.txt.txt` and `Githubrepoavatar.png`.
+- The local working tree contains `README.md`, `docs/FEASIBILITY_REPORT.md`, `.gitignore`
+  and `Githubrepoavatar.png`.
 - Keep `docs/` current: feasibility report, test log, known issues, hardware notes.
 - `.gitignore` excludes internal test assets (`internal/`, `UEFISPLASHTEST*`).
 - Reference `boot.img` backup lives outside the repo; never commit large images.
