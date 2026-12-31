@@ -1,0 +1,5 @@
+# Internal-only assets: never commit or publish these.
+# Temporary test splash images belong outside the repository.
+UEFISPLASHTEST*
+*SPLASHTEST*
+internal/
