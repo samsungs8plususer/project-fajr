@@ -63,13 +63,13 @@ own unit.
 
 | Path | Purpose |
 |---|---|
-| `Project_Fajr.txt.txt` | Original project brief (source document). |
 | `docs/FEASIBILITY_REPORT.md` | Technical feasibility report (first assignment). |
 | `Githubrepoavatar.png` | Official PROJECT FAJR golden Moon logo, 1024x1024. Not integrated into firmware yet. |
 | `.gitignore` | Keeps internal-only test assets out of version control. |
 
-Kept **outside** this repository (never committed or published):
+Kept **out of version control** and never published:
 
+- `Project_Fajr.txt.txt` — internal project brief (local only; listed in `.gitignore`).
 - `C:\Users\Admin\tech projectz\project-fajr-backups\lineage-23.2-20261224-sweet\boot.img`
   — reference LineageOS 23.2 restore image for `sweet`, plus its metadata JSON.
 - `C:\Users\Admin\tech projectz\Project Fajr-internal\` — internal-only bring-up assets,
