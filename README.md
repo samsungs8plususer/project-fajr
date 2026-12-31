@@ -45,7 +45,7 @@ Hardware details are taken from public LineageOS device configuration and third-
 reports; see the feasibility report for sources and for what is still unverified on our
 own unit.
 
-## Safety rules (from the project brief)
+## Safety rules
 
 - **Only `boot` and `userdata` partitions may be flashed.** Never flash anything on the
   bootloader (`xbl`, `xbl_config`, `abl`, `bootloader`, etc.).
@@ -69,7 +69,6 @@ own unit.
 
 Kept **out of version control** and never published:
 
-- `Project_Fajr.txt.txt` — internal project brief (local only; listed in `.gitignore`).
 - `C:\Users\Admin\tech projectz\project-fajr-backups\lineage-23.2-20261224-sweet\boot.img`
   — reference LineageOS 23.2 restore image for `sweet`, plus its metadata JSON.
 - `C:\Users\Admin\tech projectz\Project Fajr-internal\` — internal-only bring-up assets,
@@ -94,9 +93,9 @@ fastboot tools. The build does not run natively on Windows.
 
 ## License
 
-No license has been added to this repository. The project brief forbids adding a license
-without explicit authorization. Third-party components retain their own licenses (see
-Credits).
+No license has been added to this repository. No license will be added without explicit
+authorization from the project owner. Third-party components retain their own licenses
+(see Credits).
 
 ## Credits
 

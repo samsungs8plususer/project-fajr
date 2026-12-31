@@ -1,6 +1,5 @@
 # Internal-only assets: never commit or publish these.
-# The project brief stays local; temporary test splash images belong outside the repository.
-Project_Fajr.txt.txt
+# Temporary test splash images belong outside the repository.
 UEFISPLASHTEST*
 *SPLASHTEST*
 internal/
