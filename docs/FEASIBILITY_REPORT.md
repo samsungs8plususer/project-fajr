@@ -2,15 +2,14 @@
 
 **Target:** Xiaomi Redmi Note 10 Pro (`sweet`, Qualcomm SM7150 / Snapdragon 732G)
 **Document date:** 2026-12-30
-**Status:** Draft for review - initial feasibility assignment
+**Status:** Draft for review
 **Scope:** Desk research only. No firmware code has been written, no image has been built,
 and nothing has been flashed or tested on Project Fajr hardware.
 
-This report answers the project's initial feasibility questions:
-boot architecture, SM7150 UEFI compatibility, reusable open-source projects, available
-documentation, obstacles, a realistic incremental roadmap, and the required build
-environment. Where a statement comes from a third-party project and has not been verified
-by us, it is marked as **reported** or **unverified**.
+This report covers: boot architecture, SM7150 UEFI compatibility, reusable open-source
+projects, available documentation, obstacles, a realistic incremental roadmap, and the
+required build environment. Where a statement comes from a third-party project and has
+not been verified by us, it is marked as **reported** or **unverified**.
 
 ---
 
@@ -26,8 +25,7 @@ by us, it is marked as **reported** or **unverified**.
    stock boot chain (PBL -> XBL -> ABL) stays untouched. The UEFI firmware is packaged as
    an Android boot image (gzip-compressed UEFI firmware volume with an appended DTB as the
    "kernel", empty ramdisk) and flashed to `boot`, exactly as the prior-art SM7150 ports
-   do [S3][S7][S9]. This fits the project rule that only `boot` and `userdata` may be
-   flashed.
+   do [S3][S7][S9]. The bootloader partitions are never modified.
 3. **Recommended base architecture:** Project Aloha `mu_aloha_platforms` (BSD-2-Clause)
    with its SM7150 package and build configuration, adding a new `sweet` device target
    modelled on `xiaomi-surya` [S3]. This gives a maintained Project Mu UEFI environment
@@ -39,7 +37,7 @@ by us, it is marked as **reported** or **unverified**.
    evidence of what has been attempted, but code should not be copied without the
    authors' permission.
 5. **The main risks are not the CPU or UEFI core** (AArch64 EDK2 is mature). They are:
-   (a) verified boot / `vbmeta` handling under the project's flashing restrictions,
+   (a) verified boot / `vbmeta` handling for an unsigned UEFI image,
    (b) device-specific undocumented hardware (display, memory map, PMIC rails),
    (c) dependence on prebuilt Qualcomm-derived drivers with unclear licensing,
    (d) touchscreen and power management, and (e) the long path to usable Windows on ARM
@@ -62,9 +60,9 @@ by us, it is marked as **reported** or **unverified**.
 | Item | Detail | Status / source |
 |---|---|---|
 | Device | Xiaomi Redmi Note 10 Pro / Pro Max; codenames `sweet` (active target) and `sweetin` (India variant, future target) | Reported by LineageOS device tree [S1]; target scope confirmed by owner |
-| SoC | Qualcomm SM7150, Snapdragon 732G | Initial assignment; LineageOS README [S1] |
+| SoC | Qualcomm SM7150, Snapdragon 732G | Target device; LineageOS README [S1] |
 | CPU | 2x Kryo 470 Gold @ 2.3 GHz + 6x Kryo 470 Silver @ 1.8 GHz (publicly documented as Cortex-A76 + Cortex-A55), AArch64 | Frequencies from LineageOS README [S1]; core names from public SoC specifications |
-| GPU | Qualcomm Adreno 618 | Initial assignment; LineageOS README [S1] |
+| GPU | Qualcomm Adreno 618 | Target device; LineageOS README [S1] |
 | RAM / storage | 6 or 8 GB RAM; 64 or 128 GB UFS 2.2 | LineageOS README [S1] |
 | Display | 1080 x 2400 AMOLED, 6.67 in, 120 Hz | Resolution from LineageOS README [S1]; 120 Hz is public product specification, verify on unit |
 | Display panels | At least two FHD DSC video-mode DSI panel calibration profiles (`xiaomi_k6_38_0c_0a_...` and `xiaomi_k6_38_0e_0b_...`) | LineageOS `device.mk` [S1] |
@@ -79,7 +77,7 @@ by us, it is marked as **reported** or **unverified**.
 | Target scope | `sweet` only for now; `sweetin` support is planned for the future |
 | Bootloader | Unlocked |
 | Installed OS | None at the moment; the last installed Android version was 15/16 |
-| Dumping the unit's `boot` partition | Not possible / not done. The owner instructed us to use the LineageOS release instead (see section 2.4) |
+| Dumping the unit's `boot` partition | Not possible / not done. A reference restore image from the LineageOS release is used instead (see section 2.4) |
 | Exact RAM/storage SKU and panel/touch revision | Still unconfirmed; must be determined from the unit before display/touch work |
 
 **Variant warning:** `sweet` covers several regional SKUs and at least two display panel
@@ -112,7 +110,7 @@ Linux kernel (Android)  OR  UEFI firmware (Project Fajr)
 ```
 
 - `xbl`, `xbl_config` and `abl` are part of the signed bootloader chain. Project Fajr
-  never writes to them. Project rules forbid flashing anything on the bootloader.
+  never writes to them or modifies the bootloader.
 - ABL is derived from UEFI/EDK2, but it is Qualcomm's proprietary, signed component and is
   not replaced or modified by this project. We treat it as a fixed loader that hands
   execution to whatever valid Android boot image sits in `boot`.
@@ -177,9 +175,9 @@ are Phase 1 verification items.
 - **Prerequisite:** unlocked bootloader. Unlocking wipes user data and may have warranty
   consequences; it is the device owner's decision.
 - **Restore image before anything:** the Project Fajr unit cannot dump its own `boot`
-  partition, so on the owner's instruction a reference restore image was obtained from
-  the LineageOS download portal: LineageOS **23.2** (Android 16, SDK 36), nightly
-  **2026-12-24**, `sweet`, `boot.img` [S17].
+  partition, so a reference restore image was obtained from the LineageOS download
+  portal: LineageOS **23.2** (Android 16, SDK 36), nightly **2026-12-24**, `sweet`,
+  `boot.img` [S17].
   - Download URL: `https://mirrorbits.lineageos.org/full/sweet/20261224/boot.img`
   - Size: 134,217,728 bytes (128 MiB, matching the `boot` partition size)
   - SHA-256: `168576c44b63b60adef3626ff9991f283b8b68aa3400aab1e545f5369d95e993`
@@ -199,8 +197,8 @@ are Phase 1 verification items.
   LineageOS 23.2 `boot.img` or another suitable image).
 - **AVB / `vbmeta` caveat:** LineageOS enables AVB. If the unit refuses to boot an
   unsigned Project Fajr image, the usual community workaround is flashing a `vbmeta` with
-  verification disabled. `vbmeta` is **not** on the project's allowed list, so this would
-  require explicit prior approval from the project owner. We will not touch it silently.
+  verification disabled. Modifying `vbmeta` is outside the current plan and would require
+  the project owner's explicit approval as a separate step; it will not be done silently.
 - **Prefer reversible testing:** if `fastboot boot <image>` (temporary boot without
   flashing) turns out to work on `sweet`, use it for early tests. This is not assumed to
   work on Xiaomi devices and must be verified first.
@@ -422,7 +420,7 @@ Project Fajr repository
   internal/                 (git-ignored) private test assets, never published
   fajr/ or device/xiaomi/sweet/   Project Fajr sweet device package (ACPI, DTBs, maps, PCDs)
   scripts/                  build/flash helper scripts with safety checks and backups
-  README.md                 project overview, safety rules, build instructions, credits
+  README.md                 project overview, device notes, build instructions, credits
   (upstream EDK2 / Project Mu / Aloha base as submodule or vendored tree, credited)
 ```
 
@@ -437,19 +435,14 @@ ABL -> boot partition: [Project Fajr UEFI FD + sweet DTB] -> UEFI DXE/BDS
                                                                     |-> Windows bootmgfw (long-term)
 ```
 
-### 7.3 Design rules
+### 7.3 Design principles
 
-- The splash/logo feature is a **separate optional module**, disabled in the first
-  builds. The official golden Moon logo (`Githubrepoavatar.png`) is **not** integrated
-  until the UEFI foundation works. Temporary test images are kept **outside** the public
-  repository and are never published.
-- First on-device output: temporary text screen / simple test pattern only. No boot
-  animation.
-- No placeholder drivers and no success claims without an on-device test record.
-- Only `boot` and `userdata` are flashable; everything else requires prior approval;
-  bootloader partitions are never touched.
-- Every reused component is credited in `README.md`; no Project Fajr license file without
-  explicit authorization.
+- The splash/logo feature will be a **separate optional module**, disabled in early
+  builds. The official logo (`Githubrepoavatar.png`) will not be integrated until the
+  UEFI foundation works. Temporary test images stay outside the public repository.
+- The first on-device output will be a simple text screen or test pattern.
+- No placeholder drivers, and no success claims without an on-device test record.
+- Every reused component is credited in `README.md`.
 
 ---
 
@@ -462,14 +455,14 @@ explicit confirmations and backups first.
 | Phase | Goal | Key work | Exit criteria (evidence) |
 |---|---|---|---|
 | **0. Planning and setup** (current) | Agree on approach, get repo and unit readiness | Review this report; confirm base choice (Option A); publish local files to `project-fajr` on `main`; choose Linux build host; confirm restore image (LineageOS 23.2 `boot.img`, done) and write restore procedure; identify unit SKU | Signed-off report; repo on `main` matches the local docs; restore procedure documented; unit SKU noted |
-| **1. Build baseline and first boot (text only)** | Produce the first Project Fajr build for sweet that shows output on screen | Add minimal `sweet` device package to the Aloha SM7150 base (or equivalent); set UEFI base/size, memory map, DTB, PCDs; handle APSS watchdog; build with framebuffer debug output; create boot image; verify restore image and re-check restore steps; flash `boot` with approval; test | Photo/log of a temporary text screen (resolution/orientation recorded); no unexpected watchdog reset; restore path proven |
+| **1. Build baseline and first boot (text only)** | Produce the first Project Fajr build for sweet that shows output on screen | Add minimal `sweet` device package to the Aloha SM7150 base (or equivalent); set UEFI base/size, memory map, DTB, PCDs; handle APSS watchdog; build with framebuffer debug output; create boot image; verify restore image and restore steps; flash `boot`; test | Photo/log of a temporary text screen (resolution/orientation recorded); no unexpected watchdog reset; restore path proven |
 | **2. Framebuffer measurement and console** | Know the real display geometry and get an interactive console | Read back framebuffer base, width, height, stride, pixel format and orientation; test pattern and text; verify UEFI console output and input | Documented framebuffer facts; readable text on device; reset/shutdown commands work |
 | **3. Input and UEFI shell/menu** | Make the device controllable without a PC | Verify side buttons (power / volume up / down) in UEFI; add UEFI Shell and/or simple boot menu; serial or on-screen debug log | Buttons produce expected input events; UEFI Shell or menu reachable; logs captured |
 | **4. Storage and boot environment** | A reliable UEFI boot environment with persistent storage | UFS enumeration, GPT view, FAT32 ESP on `userdata` (or approved test area), read test files, UEFI variables persistence check, EFI boot manager | ESP readable from UEFI; a test `.efi` application loads from it; known-issues list updated |
 | **5. OS loader experiments** | Boot an alternative OS kernel/loader | Try a Linux EFI stub (for example an `sm7150-mainline` kernel/initramfs built for a test) and/or a small EFI test payload; document what loads and where it stops | Documented boot attempt with screenshot/log; clearly separated "works / partial / not working" list |
 | **6. Platform completeness** | Improve hardware coverage as needed | ACPI/DSDT for sweet validated, USB device mode, battery/charger awareness, thermal; touch (I2C7 + Goodix + LDO11_C) as a dedicated sub-project; optionally secure boot | Features individually tested and documented; unsupported list maintained |
 | **7. Windows on ARM64 preparation** | Lay groundwork for Windows experiments | Refine DSDT, identify required Windows drivers (storage, buttons, display as software framebuffer; touch/GPU/Wi-Fi/audio as available), create install/test docs | Windows boot attempt documented honestly, or a justified decision to defer |
-| **8. Branding and final splash** | Add official look, only after foundation is stable | Integrate the official logo and splash as a separate optional module; keep it isolated from core firmware; no boot animation | Splash tested on the measured framebuffer; core firmware unaffected when splash disabled; owner approval |
+| **8. Branding and final splash** | Add official look, only after foundation is stable | Integrate the official logo and splash as a separate optional module; keep it isolated from core firmware; no boot animation yet | Splash tested on the measured framebuffer; core firmware unaffected when splash is disabled |
 
 Subtasks that can run in parallel from Phase 1 onward: decompiling and comparing DTBs
 (`sweet.dtb`, LineageOS `dtbo.img` / `boot.img`), mapping drivers for `sweet`, studying
@@ -541,8 +534,7 @@ From `qaz6750/edk2-sm7150` and sweet prior art [S7][S9]:
 
 ### 9.5 Repository and process tooling
 
-- Project requirement: work in the existing `project-fajr` GitHub repository, `main`
-  branch. Confirmed repository: `https://github.com/samsungs8plususer/project-fajr` (public,
+- Repository: `https://github.com/samsungs8plususer/project-fajr` (branch `main`, public,
   default branch `main`, initial commit `39796ae` contains only an 80-byte `README.md`;
   no license file).
 - The workspace folder `C:\Users\Admin\tech projectz\Project Fajr` is **not a git
